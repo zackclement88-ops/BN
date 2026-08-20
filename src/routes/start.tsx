@@ -220,11 +220,7 @@ function StartFlow() {
         onBack={step.i === 0 ? undefined : () => setStep({ kind: "question", i: step.i - 1 })}
       >
         <div className="mt-5 h-1 w-16 rounded-full bg-[var(--gradient-warm)]" />
-        <div
-          className={`mt-4 min-h-[128px] rounded-xl border border-border bg-card/70 px-5 py-3 sm:min-h-[104px] ${
-            ["border-l-clay/70", "border-l-moss/70", "border-l-sun/70"][step.i % 3]
-          }`}
-        >
+        <div className="mt-4 min-h-[128px] px-1 sm:min-h-[104px]">
           <h1
             key={q.id}
             className="animate-pop min-h-[72px] max-w-2xl font-display text-2xl font-bold leading-tight sm:min-h-[64px] sm:text-3xl"
@@ -263,11 +259,15 @@ function StartFlow() {
   if (step.kind === "platform") {
     return (
       <Shell progress={progress} onBack={() => setStep({ kind: "question", i: 4 })}>
-        <h1 className="mt-4 font-display text-3xl sm:text-4xl">Où postes-tu principalement ?</h1>
-        <p className="mt-3 text-muted-foreground">
-          Ce choix change réellement la suite : les indicateurs lus, le vocabulaire et les
-          recommandations ne sont pas les mêmes.
-        </p>
+        <div className="mt-4 min-h-[128px] px-1 py-3 sm:min-h-[104px]">
+          <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">
+            <QuestionTitle text="Où postes-tu principalement ?" />
+          </h1>
+          <p className="mt-3 text-muted-foreground">
+            Ce choix change réellement la suite : les indicateurs lus, le vocabulaire et les
+            recommandations ne sont pas les mêmes.
+          </p>
+        </div>
         <div className="mx-auto mt-10 grid w-full max-w-2xl gap-3">
           {(
             [
