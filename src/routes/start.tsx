@@ -56,11 +56,13 @@ function Shell({
   progress,
   onBack,
   analysis = false,
+  question = false,
 }: {
   children: React.ReactNode;
   progress: number;
   onBack?: (() => void) | undefined;
   analysis?: boolean;
+  question?: boolean;
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -93,7 +95,11 @@ function Shell({
       </div>
       <main
         className={`relative mx-auto flex w-full flex-1 flex-col overflow-hidden bg-background px-5 ${
-          analysis ? "max-w-none justify-start py-6 sm:py-8" : "max-w-3xl justify-center py-12"
+          analysis
+            ? "max-w-none justify-start py-6 sm:py-8"
+            : question
+              ? "max-w-3xl justify-start py-8 sm:py-10"
+              : "max-w-3xl justify-center py-12"
         }`}
       >
         {children}
@@ -127,13 +133,13 @@ function OptionButton({
     <button
       onClick={onClick}
       aria-pressed={selected}
-      className={`animate-rise flex h-[120px] w-full flex-col justify-center rounded-xl border border-border bg-card/70 px-6 py-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/30 hover:bg-card hover:shadow-[var(--shadow-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay sm:h-[104px] ${accent} ${
+      className={`animate-rise flex h-[88px] w-full flex-col justify-center rounded-xl border border-border bg-card/70 px-5 py-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/30 hover:bg-card hover:shadow-[var(--shadow-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay sm:h-[80px] ${accent} ${
         selected ? "ring-2 ring-foreground/30" : ""
       }`}
       style={{ animationDelay: `${delay}ms` }}
     >
-      <span className="block text-lg font-medium">{label}</span>
-      <span className="mt-1 block text-base text-muted-foreground">{sub}</span>
+      <span className="block text-base font-semibold leading-tight">{label}</span>
+      <span className="mt-1 block text-sm leading-tight text-muted-foreground">{sub}</span>
     </button>
   );
 }
@@ -210,19 +216,24 @@ function StartFlow() {
     return (
       <Shell
         progress={progress}
+        question
         onBack={step.i === 0 ? undefined : () => setStep({ kind: "question", i: step.i - 1 })}
       >
         <div className="mt-5 h-1 w-16 rounded-full bg-[var(--gradient-warm)]" />
-        <div className="mt-4 min-h-[156px] sm:min-h-[124px]">
+        <div
+          className={`mt-4 min-h-[128px] rounded-xl border border-border bg-card/70 px-5 py-3 sm:min-h-[104px] ${
+            ["border-l-clay/70", "border-l-moss/70", "border-l-sun/70"][step.i % 3]
+          }`}
+        >
           <h1
             key={q.id}
-            className="animate-pop min-h-[96px] max-w-2xl font-display text-4xl leading-tight sm:min-h-[88px] sm:text-5xl"
+            className="animate-pop min-h-[72px] max-w-2xl font-display text-2xl font-bold leading-tight sm:min-h-[64px] sm:text-3xl"
           >
             <QuestionTitle text={q.title} />
           </h1>
           <p className="mt-3 min-h-[48px] max-w-xl text-muted-foreground">{q.hint}</p>
         </div>
-        <div className="mt-8 grid gap-3">
+        <div className="mx-auto mt-8 grid w-full max-w-2xl gap-3">
           {q.options.map((o, i) => (
             <OptionButton
               key={o.value}
@@ -252,13 +263,12 @@ function StartFlow() {
   if (step.kind === "platform") {
     return (
       <Shell progress={progress} onBack={() => setStep({ kind: "question", i: 4 })}>
-        <p className="text-sm uppercase tracking-[0.2em] text-clay">06 / 06</p>
         <h1 className="mt-4 font-display text-3xl sm:text-4xl">Où postes-tu principalement ?</h1>
         <p className="mt-3 text-muted-foreground">
           Ce choix change réellement la suite : les indicateurs lus, le vocabulaire et les
           recommandations ne sont pas les mêmes.
         </p>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        <div className="mx-auto mt-10 grid w-full max-w-2xl gap-3">
           {(
             [
               [
@@ -279,12 +289,13 @@ function StartFlow() {
                 setPlatform(value);
                 setStep({ kind: "handle" });
               }}
-              className="animate-rise group rounded-2xl border border-border bg-card p-7 text-left transition-all duration-300 hover:-translate-y-1 hover:border-clay hover:shadow-[var(--shadow-lift)]"
+              className={`animate-rise flex h-[88px] w-full flex-col justify-center rounded-xl border border-border bg-card/70 px-5 py-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/30 hover:bg-card hover:shadow-[var(--shadow-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay sm:h-[80px] ${
+                ["border-l-clay/70", "border-l-moss/70"][i]
+              }`}
               style={{ animationDelay: `${i * 100}ms` }}
             >
-              <span className="font-display text-2xl">{label}</span>
-              <span className="mt-2 block text-sm text-muted-foreground">{sub}</span>
-              <span className="mt-6 block text-sm font-medium text-clay">Continuer →</span>
+              <span className="block text-base font-semibold leading-tight">{label}</span>
+              <span className="mt-1 block text-sm leading-tight text-muted-foreground">{sub}</span>
             </button>
           ))}
         </div>
@@ -497,22 +508,25 @@ function StartFlow() {
                 </linearGradient>
               </defs>
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+            <div className="absolute inset-0">
               {lookup?.status === "found" && lookup.avatarUrl ? (
                 <img
                   src={lookup.avatarUrl}
                   alt=""
                   referrerPolicy="no-referrer"
-                  className="h-28 w-28 rounded-full object-cover ring-2 ring-white/40"
+                  className="absolute left-1/2 top-6 h-28 w-28 -translate-x-1/2 rounded-full object-cover ring-2 ring-white/40"
                 />
               ) : (
                 <Mascot
                   size={96}
                   state={stage < 2 ? "analysing" : stage < 4 ? "thinking" : "discovery"}
                   float
+                  className="absolute left-1/2 top-4 -translate-x-1/2"
                 />
               )}
-              <span className="font-display text-3xl font-semibold tabular-nums text-gradient-warm">{percent}%</span>
+              <span className="absolute bottom-4 left-0 right-0 text-center font-display text-3xl font-semibold tabular-nums text-gradient-warm">
+                {percent}%
+              </span>
             </div>
           </div>
         </div>
